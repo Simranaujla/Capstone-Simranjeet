@@ -15,10 +15,83 @@ body {
 .navbar-brand {
     font-size: 20px;
     font-weight: bold;
+    white-space:normal;
 }
 
-/* Dashboard heading */
-h1 {
+
+/* Page headings */
+h1, h2, h3 {
     color: #234e70;
     font-weight: 600;
+}
+
+/* Card styling */
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+}
+
+/* Primary buttons */
+.btn-primary {
+    background-color: #234e70;
+    border-color: #234e70;
+}
+
+.btn-primary:hover {
+    background-color: #193b56;
+    border-color: #193b56;
+}
+
+/* Form labels */
+.form-label {
+    font-weight: 500;
+}
+
+/* Form input fields */
+.form-control, .form-select {
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+/* Highlight selected input */
+.form-control:focus, .form-select:focus {
+    border-color: #234e70;
+    box-shadow: 0 0 0 3px rgba(35, 78, 112, 0.2);
+}
+
+/* Form container */
+.form-card {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Table headings */
+.table thead th {
+    background-color: #234e70;
+    color: white;
+}
+
+/* Success and error messages */
+.alert {
+    border-radius: 6px;
+}
+
+/* Mobile screen styling */
+@media (max-width: 576px) {
+    .navbar {
+        padding: 12px 15px;
+    }
+
+    .navbar-brand {
+        font-size: 16px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .form-card {
+        width: 100%;
+    }
 }

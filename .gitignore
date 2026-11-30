@@ -11,3 +11,5 @@ cypress.env.json
 
 # macOS system files
 .DS_Store
+
+*postman_environment.json
