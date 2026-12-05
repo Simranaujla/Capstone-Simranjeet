@@ -1,9 +1,9 @@
 <?php 
  
- require_once '../config/session_check.php';
- require_once '../config/database.php';
+require_once '../config/session_check.php';
+require_once '../config/database.php';
 
- // Verify user login session
+// Verify user login session
  if (!isset($_SESSION['user_id'])){
     header("Location: login.php");
     exit();
@@ -17,11 +17,30 @@ if ($_SESSION['role_id'] != 2) {
 
  $message = "";
 
- if ($_SERVER["REQUEST_METHOD"] == "POST"){
+ // Generate CSRF token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST"){
+    // Validate CSRF token
+    if (!is_string($_POST['csrf_token'] ?? null) ||
+        !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+
+        http_response_code(403);
+        exit("Invalid request. Please try again.");
+    }
 
     $user_id = $_SESSION['user_id'];
 
-    $action = $_POST['action'];
+    $action = $_POST['action'] ?? '';
+
+    // Validate requested action
+    if (!in_array($action, ['punch_in', 'punch_out'], true)) {
+        http_response_code(400);
+        exit("Invalid action.");
+    }
+
 
     $work_date = date("Y-m-d");
 
@@ -91,16 +110,14 @@ if ($_SESSION['role_id'] != 2) {
 
     //Check if user already punched in today 
     $check_sql = "SELECT * FROM time_records
-    WHERE user_id = ? 
-    AND work_date = ? 
+    WHERE user_id = ? ß
     AND punch_out IS NULL";
 
     $check_stmt = mysqli_prepare($conn, $check_sql);
     mysqli_stmt_bind_param(
         $check_stmt,
-        "is",
-        $user_id,
-        $work_date
+        "i",
+        $user_id
 
     );
 
@@ -113,7 +130,7 @@ if ($_SESSION['role_id'] != 2) {
 
     
     if (mysqli_num_rows($check_result) > 0){
-        $message = "You already punched in today.";
+        $message = "You already have an active shift. Please punch out first.";
     }else{
         // Insert time record into database
         $sql = "INSERT INTO time_records
@@ -121,8 +138,9 @@ if ($_SESSION['role_id'] != 2) {
             VALUES (?,?,?)";
 
         $stmt = mysqli_prepare($conn, $sql);
-        if (!$stmt){
-             die(mysqli_error($conn));
+        if (!$stmt) {
+            error_log(mysqli_error($conn));
+            exit("Unable to process your request. Please try again.");
         }
 
         mysqli_stmt_bind_param(
@@ -136,29 +154,122 @@ if ($_SESSION['role_id'] != 2) {
         if (mysqli_stmt_execute($stmt)){
              $message = "Punch In successful.";
         }else{
-             $message = mysqli_error($conn);
+             error_log(mysqli_error($conn));
+                    $message = "Unable to save time record. Please try again.";
         }
 
-     }
+      }
     
     }
     
     
  }
 
- // Fetch employee time records
- $records_sql = "SELECT * FROM time_records
- WHERE user_id = ? 
- ORDER BY record_id DESC ";
 
+// Get current employee ID
+$user_id = $_SESSION['user_id'];
 
-$records_stmt = mysqli_prepare($conn, $records_sql);
+// Get today's date and current week dates
+$today = date("Y-m-d");
+$week_start = date("Y-m-d", strtotime("monday this week"));
+$week_end = date("Y-m-d", strtotime("sunday this week"));
+
+// Calculate today's total work hours
+$daily_sql = "SELECT COALESCE(SUM(total_hours), 0) AS daily_hours
+              FROM time_records
+              WHERE user_id = ?
+              AND work_date = ?
+              AND punch_out IS NOT NULL";
+
+$daily_stmt = mysqli_prepare($conn, $daily_sql);
 
 mysqli_stmt_bind_param(
-    $records_stmt,
-    "i",
-    $_SESSION['user_id']
+    $daily_stmt,
+    "is",
+    $user_id,
+    $today
 );
+
+mysqli_stmt_execute($daily_stmt);
+
+$daily_result = mysqli_stmt_get_result($daily_stmt);
+$daily_row = mysqli_fetch_assoc($daily_result);
+$daily_hours = $daily_row['daily_hours'];
+
+mysqli_stmt_close($daily_stmt);
+
+// Calculate weekly total work hours
+$weekly_sql = "SELECT COALESCE(SUM(total_hours), 0) AS weekly_hours
+               FROM time_records
+               WHERE user_id = ?
+               AND work_date BETWEEN ? AND ?
+               AND punch_out IS NOT NULL";
+
+$weekly_stmt = mysqli_prepare($conn, $weekly_sql);
+
+mysqli_stmt_bind_param(
+    $weekly_stmt,
+    "iss",
+    $user_id,
+    $week_start,
+    $week_end
+);
+
+mysqli_stmt_execute($weekly_stmt);
+
+$weekly_result = mysqli_stmt_get_result($weekly_stmt);
+$weekly_row = mysqli_fetch_assoc($weekly_result);
+$weekly_hours = $weekly_row['weekly_hours'];
+
+mysqli_stmt_close($weekly_stmt);
+
+// Get selected filter dates
+$start_date = $_GET['start_date'] ?? '';
+$end_date = $_GET['end_date'] ?? '';
+
+// Validate selected date range
+if (!empty($start_date) && !empty($end_date)
+    && $start_date > $end_date) {
+
+    $message = "Start date cannot be after end date.";
+
+    $start_date = "";
+    $end_date = "";
+}
+
+// Fetch employee time records
+$records_sql = "SELECT * FROM time_records
+                WHERE user_id = ?";
+
+// Filter records by date
+if (!empty($start_date) && !empty($end_date)) {
+
+    $records_sql .= " AND work_date BETWEEN ? AND ?
+                      ORDER BY record_id DESC";
+
+    $records_stmt = mysqli_prepare($conn, $records_sql);
+
+    mysqli_stmt_bind_param(
+        $records_stmt,
+        "iss",
+        $user_id,
+        $start_date,
+        $end_date
+    );
+}
+
+else {
+
+    $records_sql .= " ORDER BY record_id DESC";
+
+    $records_stmt = mysqli_prepare($conn, $records_sql);
+
+    mysqli_stmt_bind_param(
+        $records_stmt,
+        "i",
+        $user_id
+    );
+}
 
 mysqli_stmt_execute($records_stmt);
 
@@ -178,6 +289,9 @@ $records_result = mysqli_stmt_get_result($records_stmt);
 
         <p><?php echo $message; ?> </p>
         <form method="POST">
+            <input type="hidden"
+            name="csrf_token"
+              value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
         <button type="submit" name ="action" value="punch_in">Punch In</button>
         <button type="submit" name ="action" value="punch_out">Punch Out</button>
