@@ -277,48 +277,283 @@ $records_result = mysqli_stmt_get_result($records_stmt);
 ?>
 
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Time Tracking</title>
-    </head>
+<html lang="en">
 
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Time Tracking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+
+            <a class="navbar-brand" href="dashboard.php">
+                Employee Time Tracking System
+            </a>
+
+            <a class="btn btn-outline-light" href="logout.php">
+                Logout
+            </a>
+
+        </div>
+    </nav>
+
+    <main class="container py-4">
+
         <h1>Time Tracking</h1>
 
-        <p> Welcome, <?php echo $_SESSION['full_name']; ?> </p>
+        <p>
+            Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?>
+        </p>
 
-        <p><?php echo $message; ?> </p>
-        <form method="POST">
-            <input type="hidden"
-            name="csrf_token"
-              value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+        <?php if (!empty($message)) { ?>
 
-        <button type="submit" name ="action" value="punch_in">Punch In</button>
-        <button type="submit" name ="action" value="punch_out">Punch Out</button>
+            <div class="alert alert-info" role="alert">
+                <?php echo htmlspecialchars($message); ?>
+            </div>
 
-        </form>
+        <?php } ?>
 
-        <h2>Work Records</h2>
-        <table border="1" cellpadding="10 ">
-            <tr>
-                <th>Date</th>
-                <th>Punch In</th>
-                <th>Punch Out</th>
-                <th>Total Hours</th>
-            </tr>
+        <!-- Daily and weekly work hours -->
+        <div class="row g-3 mb-4">
 
-            <?php while($row = mysqli_fetch_assoc($records_result)) { ?>
-             
-              <tr>
-                  <td><?php echo $row['work_date']; ?></td>
-                  <td><?php echo $row['punch_in']; ?></td>
-                  <td><?php echo $row['punch_out']; ?></td>
-                  <td><?php echo $row['total_hours']; ?></td>
-              </tr>
-           
-            <?php } ?>
-        </table>
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
 
-        <a href="dashboard.php">Back to Dashboard</a>
-    </body>
+                        <h2 class="h5">Today's Hours</h2>
+
+                        <p class="h2">
+                            <?php echo number_format($daily_hours, 2); ?> hrs
+                        </p>
+
+                        <small>
+                            <?php echo htmlspecialchars($today); ?>
+                        </small>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h2 class="h5">This Week's Hours</h2>
+
+                        <p class="h2">
+                            <?php echo number_format($weekly_hours, 2); ?> hrs
+                        </p>
+
+                        <small>
+                            <?php echo htmlspecialchars($week_start); ?>
+                            to
+                            <?php echo htmlspecialchars($week_end); ?>
+                        </small>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Punch in and punch out -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h2 class="h5">Manage Work Shift</h2>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                        name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+                    <button type="submit"
+                        name="action"
+                        value="punch_in"
+                        class="btn btn-primary">
+
+                        Punch In
+
+                    </button>
+
+                    <button type="submit"
+                        name="action"
+                        value="punch_out"
+                        class="btn btn-outline-danger">
+
+                        Punch Out
+
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Work records -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h2 class="h5 mb-3">Work Records</h2>
+
+                <!-- Date filtering -->
+                <form method="GET" class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+
+                        <label for="start_date" class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                            class="form-control"
+                            id="start_date"
+                            name="start_date"
+                            value="<?php echo htmlspecialchars($start_date); ?>"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label for="end_date" class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                            class="form-control"
+                            id="end_date"
+                            name="end_date"
+                            value="<?php echo htmlspecialchars($end_date); ?>"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+
+                        <button type="submit" class="btn btn-primary">
+                            Filter Records
+                        </button>
+
+                        <a href="time_tracking.php"
+                            class="btn btn-outline-secondary">
+
+                            Clear
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+                <!-- Employee records table -->
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Punch In</th>
+                                <th scope="col">Punch Out</th>
+                                <th scope="col">Total Hours</th>
+                                <th scope="col">Approval Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <?php if (mysqli_num_rows($records_result) > 0) { ?>
+
+                                <?php while ($row = mysqli_fetch_assoc($records_result)) { ?>
+
+                                    <tr>
+
+                                        <td>
+                                            <?php echo htmlspecialchars($row['work_date']); ?>
+                                        </td>
+
+                                        <td>
+                                            <?php echo htmlspecialchars($row['punch_in']); ?>
+                                        </td>
+
+                                        <td>
+                                            <?php echo htmlspecialchars($row['punch_out'] ?? 'In Progress'); ?>
+                                        </td>
+
+                                        <td>
+                                            <?php if ($row['total_hours'] !== null) { ?>
+
+                                                <?php echo number_format($row['total_hours'], 2); ?> hrs
+
+                                            <?php } else { ?>
+
+                                                -
+
+                                            <?php } ?>
+                                        </td>
+
+                                        <td>
+
+                                            <?php if ($row['approval_status'] == 'Approved') { ?>
+
+                                                <span class="badge bg-success">
+                                                    Approved
+                                                </span>
+
+                                            <?php } elseif ($row['approval_status'] == 'Rejected') { ?>
+
+                                                <span class="badge bg-danger">
+                                                    Rejected
+                                                </span>
+
+                                            <?php } else { ?>
+
+                                                <span class="badge bg-warning text-dark">
+                                                    Pending
+                                                </span>
+
+                                            <?php } ?>
+
+                                        </td>
+
+                                    </tr>
+
+                                <?php } ?>
+
+                            <?php } else { ?>
+
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        No work records found.
+                                    </td>
+                                </tr>
+
+                            <?php } ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+        <a href="dashboard.php" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+
+    </main>
+
+</body>
 </html>

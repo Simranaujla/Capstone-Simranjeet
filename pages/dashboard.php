@@ -74,6 +74,19 @@
             echo '    </div>';
             echo '</div>';
 
+
+            // My Profile
+            echo '<div class="col-md-4">';
+            echo '    <div class="card shadow-sm h-100">';
+            echo '        <div class="card-body">';
+            echo '            <h5 class="card-title">My Profile</h5>';
+            echo '            <p class="card-text">View and update your personal information.</p>';
+            echo '            <a href="profile.php" class="btn btn-primary">View Profile</a>';
+            echo '        </div>';
+            echo '    </div>';
+            echo '</div>';
+
+            
             // Announcements
             echo '<div class="col-md-4">';
             echo '    <div class="card shadow-sm h-100">';

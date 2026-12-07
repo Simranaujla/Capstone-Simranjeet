@@ -30,9 +30,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (mysqli_num_rows($result) == 1) {
 
         $user = mysqli_fetch_assoc($result);
+        // Prevent inactive accounts from logging in
+        if ($user['account_status'] !== 'Active') {
+            $message = "Your account is inactive. Please contact your employer.";
+        }
 
         // Check if account is currently locked
-        if (
+        elseif (
             $user['locked_until'] !== NULL &&
             strtotime($user['locked_until']) > time()
         ) {
@@ -58,10 +62,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             );
             mysqli_stmt_execute($reset_stmt);
 
+            
+            // Regenerate session ID after successful login
+            session_regenerate_id(true);
+
             // Store session data
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['full_name'] = $user['full_name'];
             $_SESSION['role_id'] = $user['role_id'];
+            $_SESSION['last_activity'] = time();
 
             // Redirect to dashboard
             header("Location: dashboard.php");
@@ -73,7 +82,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         else {
 
             // Increase failed attempts
-            $failed_attempts = $user['failed_login_attempts'] + 1;
+            if ($user['locked_until'] !== NULL &&
+                    strtotime($user['locked_until']) <= time()) {
+
+                    $failed_attempts = 1;
+
+            } else {
+
+                    $failed_attempts = $user['failed_login_attempts'] + 1;
+            }
 
             // Lock after 5 failed attempts
             if ($failed_attempts >= 5) {
@@ -201,6 +218,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </button>
 
                             </form>
+
+                            <div class="text-center mt-3">
+
+                                     <a href="forgot_password.php">
+                                         Forgot Password?
+                                    </a>
+
+                            </div>
 
                         </div>
                     </div>

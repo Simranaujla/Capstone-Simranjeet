@@ -25,7 +25,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $message = "All fields are required.";
 
+    } elseif (!in_array((string) $role_id, ['1', '2'], true)) {
+
+        $message = "Invalid role selected.";
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+        $message = "Please enter a valid email address.";
+
     } else {
+
+    // Validate phone number
 
         // Validate phone number
         if (!preg_match('/^\d{10}$/', $phone)) {
@@ -64,8 +74,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     // Insert user into database
                     $sql = "INSERT INTO users 
-                    (role_id, full_name, email, phone, password_hash)
-                    VALUES (?, ?, ?, ?, ?)";
+                    (role_id, full_name, email, phone, password_hash,account_hash)
+                    VALUES (?, ?, ?, ?, ?,'Active')";
 
                     $stmt = mysqli_prepare($conn, $sql);
 
@@ -86,7 +96,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     } else {
 
-                        $message = mysqli_error($conn);
+                        error_log(mysqli_error($conn));
+
+                        $message = "Unable to register account. Please try again.";
                     }
                 }
             }
@@ -106,7 +118,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </head>
     <body>
         <h1>Employee Time Tracking System</h1>
-        <p><?php echo $message; ?></p>
+        <p><?php echo htmlspecialchars($message); ?></p>
 
         <form method="POST">
             <label>Full Name</label><br>

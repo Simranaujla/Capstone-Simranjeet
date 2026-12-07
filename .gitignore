@@ -13,3 +13,7 @@ cypress.env.json
 .DS_Store
 
 *postman_environment.json
+
+composer.phar
+composer-setup.php
+config/mail_local.php

@@ -8,8 +8,10 @@
 
   $conn = mysqli_connect($host, $username, $password, $database);
 
+
   try {
     $conn = mysqli_connect($host, $username, $password, $database);
+    mysqli_set_charset($conn, "utf8mb4");
   } catch (mysqli_sql_exception $e) {
     error_log("Database connection failed: " . $e->getMessage());
     http_response_code(503);
