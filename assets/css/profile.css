@@ -1,0 +1,104 @@
+/* Profile page container */
+.profile-page main {
+    margin-top: 20px;
+}
+
+/* Profile card */
+.profile-page .form-card {
+    max-width: 650px;
+    border: 1px solid #dee2e6;
+    border-top: 4px solid #234e70;
+    border-radius: 12px;
+    background-color: white;
+}
+
+/* Profile card spacing */
+.profile-page .card-body {
+    padding: 35px !important;
+}
+
+/* Profile heading */
+.profile-page h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #234e70;
+}
+
+/* Form labels */
+.profile-page .form-label {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* Profile input fields */
+.profile-page .form-control {
+    min-height: 45px;
+    padding: 12px;
+    background-color: #fafbfc;
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+}
+
+/* Selected input fields */
+.profile-page .form-control:focus {
+    background-color: white;
+    border-color: #234e70;
+    box-shadow: 0 0 0 3px rgba(35, 78, 112, 0.15);
+}
+
+/* Profile buttons */
+.profile-page .btn {
+    padding: 11px 18px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* Change password button */
+.profile-page .btn-outline-primary {
+    color: #234e70;
+    border-color: #234e70;
+}
+
+.profile-page .btn-outline-primary:hover {
+    background-color: #234e70;
+    color: white;
+}
+
+/* Account security section */
+.profile-page h2 {
+    color: #234e70;
+    font-weight: 600;
+}
+
+/* Section divider */
+.profile-page hr {
+    border-color: #adb5bd;
+}
+
+/* Back to dashboard link */
+.profile-page main a:not(.btn) {
+    color: #234e70;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.profile-page main a:not(.btn):hover {
+    text-decoration: underline;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 576px) {
+
+    .profile-page main {
+        margin-top: 5px;
+    }
+
+    .profile-page .card-body {
+        padding: 22px !important;
+    }
+
+    .profile-page h1 {
+        font-size: 24px;
+    }
+}

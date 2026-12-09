@@ -95,3 +95,15 @@ h1, h2, h3 {
         width: 100%;
     }
 }
+
+/* Outline buttons */
+.btn-outline-primary {
+    color: #234e70;
+    border-color: #234e70;
+}
+
+.btn-outline-primary:hover {
+    background-color: #234e70;
+    border-color: #234e70;
+    color: white;
+}

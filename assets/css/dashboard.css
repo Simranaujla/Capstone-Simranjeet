@@ -1,0 +1,86 @@
+/* Dashboard container */
+.dashboard-page main {
+    max-width: 1200px;
+    margin: 20px auto;
+}
+
+/* Main dashboard heading */
+.dashboard-page h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 15px !important;
+}
+
+/* Dashboard introduction */
+.dashboard-page main > p {
+    color: #526171;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Role heading */
+.dashboard-page h3 {
+    font-size: 23px;
+    margin-top: 30px;
+    margin-bottom: 10px;
+}
+
+/* Dashboard cards */
+.dashboard-page .card {
+    border: 1px solid #dee2e6;
+    border-top: 4px solid #234e70;
+    border-radius: 10px;
+    background-color: white;
+    transition: box-shadow 0.2s ease;
+}
+
+.dashboard-page .card:hover {
+    box-shadow: 0 6px 18px rgba(35, 78, 112, 0.12) !important;
+}
+
+/* Card content */
+.dashboard-page .card-body {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Card headings */
+.dashboard-page .card-title {
+    color: #234e70;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Card descriptions */
+.dashboard-page .card-text {
+    color: #526171;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* Dashboard buttons */
+.dashboard-page .card .btn {
+    margin-top: auto;
+    padding: 10px 15px;
+    border-radius: 6px;
+    width: 100%;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 576px) {
+
+    .dashboard-page main {
+        margin: 5px auto;
+    }
+
+    .dashboard-page h1 {
+        font-size: 26px;
+    }
+
+    .dashboard-page .card-body {
+        padding: 20px;
+    }
+}

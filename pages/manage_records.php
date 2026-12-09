@@ -314,7 +314,17 @@ else {
                                     </form>
 
 
-                                    
+                                    <?php if (!empty($row['punch_in']) &&
+                                         !empty($row['punch_out'])) { ?>
+
+                                       <a href="edit_time_record.php?id=<?php echo (int) $row['record_id']; ?>"
+                                              class="btn btn-primary btn-sm">
+
+                                               Edit
+
+                                         </a>
+
+                                    <?php } ?>
                                 </td>
                             </tr>
 
@@ -324,7 +334,7 @@ else {
                 </table>
             </div>
 
-            <a href="dashboard.php">Back to Dashboard</a>
+            <a href="dashboard.php" class="btn btn-outline-primary mt-3">Back to Dashboard</a>
 
         </main>
     </body>

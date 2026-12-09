@@ -1,0 +1,200 @@
+/* Announcement page layout */
+.announcements-page {
+    margin: 0;
+    background-color: #f5f7fa;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+/* Page header */
+.announcement-header {
+    background-color: #234e70;
+    color: white;
+    padding: 20px 30px;
+}
+
+.announcement-header h1 {
+    color: white;
+    font-size: 23px;
+    margin: 0;
+}
+
+/* Main content */
+.announcement-container {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+/* Page headings */
+.announcement-container h2 {
+    font-size: 25px;
+    color: #234e70;
+    margin-bottom: 20px;
+}
+
+/* Announcement form */
+.announcement-form {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Form labels */
+.announcement-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+/* Input fields */
+.announcement-form input,
+.announcement-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #adb5bd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 15px;
+    box-sizing: border-box;
+    margin-bottom: 18px;
+}
+
+/* Selected input fields */
+.announcement-form input:focus,
+.announcement-form textarea:focus {
+    outline: none;
+    border-color: #234e70;
+    box-shadow: 0 0 0 3px rgba(35, 78, 112, 0.15);
+}
+
+.announcement-form textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+/* Post announcement button */
+.announcement-form button {
+    background-color: #234e70;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 22px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.announcement-form button:hover {
+    background-color: #193b56;
+}
+
+/* Individual announcement cards */
+.announcement-card {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-left: 4px solid #234e70;
+    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Announcement title */
+.announcement-card h3 {
+    color: #234e70;
+    font-size: 20px;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Announcement message */
+.announcement-card p {
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+/* Announcement author and date */
+.announcement-card small {
+    display: block;
+    color: #606b75;
+    font-size: 13px;
+    border-top: 1px solid #e9ecef;
+    padding-top: 12px;
+}
+
+/* Feedback messages */
+.announcement-feedback {
+    background-color: #e8f0f7;
+    border: 1px solid #b9ccdc;
+    color: #234e70;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.announcement-feedback:empty {
+    display: none;
+}
+
+/* Empty announcement list */
+.announcement-empty {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    color: #606b75;
+}
+
+/* Back to dashboard button */
+.announcement-back {
+    display: inline-block;
+    border: 1px solid #234e70;
+    border-radius: 6px;
+    color: #234e70;
+    text-decoration: none;
+    padding: 10px 18px;
+    margin-top: 15px;
+}
+
+.announcement-back:hover {
+    background-color: #234e70;
+    color: white;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 576px) {
+
+    .announcement-header {
+        padding: 15px 20px;
+    }
+
+    .announcement-header h1 {
+        font-size: 19px;
+    }
+
+    .announcement-container {
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    .announcement-form,
+    .announcement-card {
+        padding: 18px;
+    }
+
+    .announcement-form button {
+        width: 100%;
+    }
+
+    .announcement-back {
+        display: block;
+        text-align: center;
+    }
+}

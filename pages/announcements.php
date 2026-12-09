@@ -77,31 +77,50 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Announcements</title>
+
+        <link rel="stylesheet" href="../assets/css/style.css">
+        <link rel="stylesheet" href="../assets/css/announcements.css">
     </head>
 
-    <body>
-        <?php if ($_SESSION['role_id'] == 1) { ?>
-            <h1> Create Announcements</h1>
-            <p><?php echo $message; ?></p>
-            <form method="POST">
-                <label>Title</label><br>
-                <input type="text" name="title"><br><br>
+    <body class="announcements-page">
+        
+    <header class="announcement-header">
 
-                <label>Message</label><br>
-                <textarea name="message" rows="5" cols="40" ></textarea><br><br>
+        <h1>Employee Time Tracking System</h1>
+
+    </header>
+
+    <main class="announcement-container">
+
+        <?php if ($_SESSION['role_id'] == 1) { ?>
+            <h2> Create Announcements</h2>
+            <p class="announcement-feedback"><?php echo htmlspecialchars($message); ?></p>
+            <form method="POST" class="announcement-form">
+                <label for="title">Title</label>
+                <input type="text" name="title" id="title" placeholder="Enter announcement title" required><br><br>
+
+                <label for="message">Message</label><br>
+                <textarea id="message" name="message" rows="5" placeholder="Write your announcement here..." required></textarea><br><br>
 
                 <button type="submit">Post Announcement</button>
 
             </form>
-        <?php } ?>
-        <br>
+            <h2>Posted Announcements</h2>
+        <?php } else { ?>
+        
 
-        <h2>Announcements</h2>
+        <h2>Workplace Announcements</h2>
+        <p>Stay informed about important workplace updates.</p>
+
+        <?php } ?>
 
         <?php 
           if(mysqli_num_rows($announcement_result)>0){
             while ($row = mysqli_fetch_assoc($announcement_result)) { ?>
+            <article class="announcement-card">
                 <h3><?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
 
                 <p><?php echo nl2br(htmlspecialchars($row['message'], ENT_QUOTES, 'UTF-8')); ?></p>
@@ -111,15 +130,18 @@
                     <?php echo htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8'); ?>
                     <?php echo htmlspecialchars($row['created_at'], ENT_QUOTES, 'UTF-8'); ?>
                 </small>        
-                <hr>
+                </article>
         <?php
             }
           } else{
-            echo"<p> No announcement available.</p>";
-          } 
-        ?>
 
-        <a href="dashboard.php">Back to Dashboard</a>
+          ?>
+            <p class="announcement-empty"> No announcement available.</p>";
+          
+         <?php } ?>
+
+        <a href="dashboard.php" class="announcement-back">Back to Dashboard</a>
+        </main>
     </body> 
 </html>
 

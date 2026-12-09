@@ -170,9 +170,10 @@ catch (mysqli_sql_exception $e) {
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/profile.css">
 </head>
 
-<body>
+<body class="profile-page">
 
     <nav class="navbar navbar-dark">
         <div class="container-fluid">

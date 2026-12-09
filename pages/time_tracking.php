@@ -110,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST"){
 
     //Check if user already punched in today 
     $check_sql = "SELECT * FROM time_records
-    WHERE user_id = ? ß
+    WHERE user_id = ? 
     AND punch_out IS NULL";
 
     $check_stmt = mysqli_prepare($conn, $check_sql);
