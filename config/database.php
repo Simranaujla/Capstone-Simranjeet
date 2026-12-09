@@ -1,4 +1,11 @@
 <?php
+// Configure error handling
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+// Enable MySQLi exception handling
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
   // Use environment variables for deployment
   // Keep MAMP settings as defaults for local development
   $host = getenv("DB_HOST") ?: "localhost";
@@ -6,7 +13,7 @@
   $password = getenv("DB_PASSWORD") ?: "root";
   $database = getenv("DB_NAME") ?: "employee_time_tracking";
 
-  $conn = mysqli_connect($host, $username, $password, $database);
+ 
 
 
   try {
@@ -15,6 +22,6 @@
   } catch (mysqli_sql_exception $e) {
     error_log("Database connection failed: " . $e->getMessage());
     http_response_code(503);
-    die("Database temporarily unavailable.");
+    exit("Database temporarily unavailable. Please try again later.");
   }
 ?>

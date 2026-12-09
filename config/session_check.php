@@ -8,8 +8,8 @@ if (session_status() === PHP_SESSION_NONE){
 // Database connection
 require_once __DIR__ . '/database.php';
 
-//Session timeout: 30 minutes
-$session_timeout = 1800;
+//Session timeout: 20 minutes
+$session_timeout = 1200;
 
 //Check if user is logged in 
 if(!isset($_SESSION['user_id'])){

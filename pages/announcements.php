@@ -8,8 +8,12 @@
 
     }
    
-
+    
     $message = "";
+    // Generate CSRF token
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
 
     //Process announcement form submission
     if ($_SERVER ["REQUEST_METHOD"] == "POST"){
@@ -18,11 +22,25 @@
         http_response_code(403);
         exit("Access denied.");
          }
+    // Validate CSRF token
+    if (!is_string($_POST['csrf_token'] ?? null) ||
+        !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+
+        http_response_code(403);
+        exit("Invalid request. Please try again.");
+    }
 
 
+        $title = trim($_POST['title']) ?? '';
+        $announcement = trim($_POST['message']) ?? '';
 
-        $title = trim($_POST['title']);
-        $announcement = trim($_POST['message']);
+        if (!is_string($title) || !is_string($announcement)) {
+          http_response_code(400);
+          exit("Invalid announcement input.");
+         }
+
+        $title = trim($title);
+        $announcement = trim($announcement);
 
         //Validate required announcement fields
         if (empty($title) || empty($announcement)){
@@ -30,6 +48,7 @@
         }
 
         else{
+          try{
             //Save announcement to database
             $sql = "INSERT INTO announcements
             (title,message,created_by)
@@ -44,16 +63,20 @@
                 $announcement,
                 $_SESSION['user_id']
             );
-            
+            mysqli_stmt_execute($stmt);
+             mysqli_stmt_close($stmt);
 
-            if (mysqli_stmt_execute($stmt)){
+           
                 $message = "Announcement posted successfully.";
-            }
-            else{
-                $message = mysqli_error($conn);
-            }
-        }
+            
+          }
+            catch(mysqli_sql_exception $e){
+                error_log($e->getMessage());
+                $message = "Unable to post announcement. Please try again.";
 
+            }
+        
+        }
 
     }
     
@@ -69,7 +92,20 @@
     ON announcements.created_by = users.user_id
     ORDER BY announcements.created_at DESC";
 
-    $announcement_result = mysqli_query($conn,$announcement_sql);
+    try {
+
+    $announcement_result = mysqli_query(
+        $conn, $announcement_sql
+    );
+
+} catch (mysqli_sql_exception $e) {
+
+    error_log($e->getMessage());
+
+    http_response_code(500);
+
+    exit("Unable to load announcements. Please try again.");
+}
 
 
 ?>
@@ -99,6 +135,10 @@
             <h2> Create Announcements</h2>
             <p class="announcement-feedback"><?php echo htmlspecialchars($message); ?></p>
             <form method="POST" class="announcement-form">
+                <input type="hidden"
+                 name="csrf_token"
+                 value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
                 <label for="title">Title</label>
                 <input type="text" name="title" id="title" placeholder="Enter announcement title" required><br><br>
 
@@ -136,7 +176,7 @@
           } else{
 
           ?>
-            <p class="announcement-empty"> No announcement available.</p>";
+            <p class="announcement-empty"> No announcement available.</p>
           
          <?php } ?>
 
@@ -144,4 +184,3 @@
         </main>
     </body> 
 </html>
-

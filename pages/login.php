@@ -12,8 +12,16 @@ $message = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Get form data
-    $login = trim($_POST['email']);
-    $password = trim($_POST['password']);
+    $login = $_POST['email'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    // Validate input types
+    if (!is_string($login) || !is_string($password)) {
+        http_response_code(400);
+        exit("Invalid login input.");
+    }  
+    $login = trim($login);
+
 
     // Find user by email or phone
     $sql = "SELECT * FROM users
@@ -62,7 +70,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             );
             mysqli_stmt_execute($reset_stmt);
 
-            
+            // Clear previous session data
+            session_unset();
             // Regenerate session ID after successful login
             session_regenerate_id(true);
 

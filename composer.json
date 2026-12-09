@@ -3,7 +3,6 @@
         "phpunit/phpunit": "^13.3"
     },
     "require": {
-        "phpmailer/phpmailer": "^7.5",
-        "robthree/twofactorauth": "^3.0"
+        "phpmailer/phpmailer": "^7.5"
     }
 }
