@@ -242,6 +242,10 @@ try{
                                      <a href="forgot_password.php">
                                          Forgot Password?
                                     </a>
+                                    <div class="text-center mt-3">
+                                        <p class="mb-1">Don't have an account?</p>
+                                        <a href="register.php">Create an account</a>
+                                    </div>
 
                             </div>
 

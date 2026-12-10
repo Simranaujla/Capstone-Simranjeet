@@ -1,4 +1,9 @@
 <?php
+session_start();
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // Database connection
 require_once '../config/database.php';
@@ -7,6 +12,15 @@ $message = "";
 
 // Check if registration form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        // Validate CSRF token
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)) {
+
+        http_response_code(403);
+        exit("Invalid request. Please try again.");
+    }
 
     // Retrieve form data
     $full_name = $_POST['full_name'] ?? '';
@@ -42,8 +56,23 @@ $phone = trim($phone);
     } elseif (!in_array((string) $role_id, ['1', '2'], true)) {
 
         $message = "Invalid role selected.";
+    
+    } elseif (!preg_match("/^[\p{L} .'-]+$/u", $full_name)
+          || strlen($full_name) > 100) {
+ 
+        $message = "Please enter a valid full name.";
 
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif ($role_id === '1' &&
+         (!getenv('EMPLOYER_REGISTRATION_CODE') ||
+         !is_string($_POST['employer_code'] ?? null) ||
+         !hash_equals(
+             getenv('EMPLOYER_REGISTRATION_CODE'),
+         $_POST['employer_code']
+        ))) {
+
+    $message = "Invalid employer registration code.";
+
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
 
         $message = "Please enter a valid email address.";
 
@@ -68,11 +97,11 @@ $phone = trim($phone);
 
                 // Check if email already exists
             try{
-                $check_email_sql = "SELECT * FROM users WHERE email = ?";
+                $check_email_sql = "SELECT user_id FROM users WHERE email = ? OR phone = ?";
 
                 $check_stmt = mysqli_prepare($conn, $check_email_sql);
 
-                mysqli_stmt_bind_param($check_stmt, "s", $email);
+                mysqli_stmt_bind_param($check_stmt, "ss", $email,$phone);
 
                 mysqli_stmt_execute($check_stmt);
 
@@ -80,7 +109,7 @@ $phone = trim($phone);
 
                 if (mysqli_num_rows($email_result) > 0) {
 
-                    $message = "Email already exists.";
+                    $message = "Email or phone number already exists.";
 
                 } else {
 
@@ -135,37 +164,120 @@ $phone = trim($phone);
 ?>
 
 
-
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Register</title>
-    </head>
-    <body>
-        <h1>Employee Time Tracking System</h1>
-        <p><?php echo htmlspecialchars($message); ?></p>
+<html lang="en">
 
-        <form method="POST">
-            <label>Full Name</label><br>
-            <input type="text" name="full_name"><br><br>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-            <label>Email</label><br>
-            <input type="email" name="email"><br><br>
+    <title>Register | Employee Time Tracking System</title>
 
-            <label>Phone Number</label><br>
-            <input type="text" name="phone"><br><br>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-            <label>Password</label><br>
-            <input type="password" name="password"><br><br>
+    <link rel="stylesheet" href="../assets/css/register.css">
+</head>
 
-            <label>Role</label><br>
-            <select name="role_id">
-                <option value="2">Employee</option>
-                <option value="1">Employer</option>
-            </select><br><br>
+<body>
 
-            <button type="submit">Register</button>
+    <div class="container">
 
-        </form>
-    </body>
+        <div class="register-card">
+
+            <h1>Employee Time Tracking System</h1>
+
+            <h2>Create Account</h2>
+
+            <p class="subtitle">Enter your details to create an account.</p>
+
+            <?php if (!empty($message)): ?>
+
+                <div class="alert <?php echo $message === 'Registration successful.' ? 'alert-success' : 'alert-danger'; ?>" role="alert">
+
+                    <?php echo htmlspecialchars($message); ?>
+
+                </div>
+
+            <?php endif; ?>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                     value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+                <div class="mb-3">
+                    <label for="full_name" class="form-label">Full Name</label>
+
+                    <input type="text" id="full_name" name="full_name"
+                           class="form-control" maxlength="100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+
+                    <input type="email" id="email" name="email"
+                           class="form-control" maxlength="100" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+
+                    <input type="tel" id="phone" name="phone"
+                           class="form-control" maxlength="10"
+                           pattern="[0-9]{10}" required>
+
+                    <small class="form-text">Enter a 10-digit phone number.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="role_id" class="form-label">Role</label>
+
+                    <select id="role_id" name="role_id" class="form-select" required>
+                        <option value="2">Employee</option>
+                        <option value="1">Employer</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                     <label for="employer_code" class="form-label">
+                          Employer Registration Code
+                     </label>
+
+                    <input type="password" id="employer_code"
+                          name="employer_code" class="form-control">
+
+                    <small class="form-text">
+                           Required only when registering as an Employer.
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+
+                    <input type="password" id="password" name="password"
+                           class="form-control" minlength="8"
+                           autocomplete="new-password" required>
+
+                    <small class="form-text">
+                        At least 8 characters, including uppercase,
+                        lowercase, a number and a special character.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn register-btn w-100">
+                    Register
+                </button>
+
+            </form>
+
+            <div class="login-link">
+                Already have an account?
+                <a href="login.php">Login</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
 </html>
