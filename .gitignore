@@ -17,3 +17,6 @@ cypress.env.json
 composer.phar
 composer-setup.php
 config/mail_local.php
+# Cypress generated testing artifacts
+cypress/screenshots/
+cypress/videos/
