@@ -20,7 +20,10 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $conn = mysqli_connect($host, $username, $password, $database);
     mysqli_set_charset($conn, "utf8mb4");
   } catch (mysqli_sql_exception $e) {
-    error_log("Database connection failed: " . $e->getMessage());
+    // Log database error without exposing connection details
+       error_log(
+          "Database connection failed. Error code: " . $e->getCode()
+      );
     http_response_code(503);
     exit("Database temporarily unavailable. Please try again later.");
   }

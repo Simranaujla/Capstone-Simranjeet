@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }  
     $login = trim($login);
 
-
+try{
     // Find user by email or phone
     $sql = "SELECT * FROM users
             WHERE email = ?
@@ -163,12 +163,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     else {
 
         $message = "Invalid email/phone or password.";
+            }
+
+    } catch (mysqli_sql_exception $e) {
+
+        // Log database error on the server
+        error_log("Login database error. Error code: " . $e->getCode());
+
+        // Display a user-friendly error message
+        $message = "Unable to log in at this time. Please try again later.";
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -203,7 +212,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <form method="POST">
 
                                 <div class="mb-3">
-                                    <label class="form-label">Email or Phone</label>
+                                    <label for="email" class="form-label">Email or Phone</label>
                                     <input
                                         type="text"
                                         name="email"
@@ -213,7 +222,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label">Password</label>
+                                    <label class="form-label" for="password">Password</label>
                                     <input
                                         type="password"
                                         name="password"

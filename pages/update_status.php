@@ -24,6 +24,9 @@ if (
     !is_string($csrf_token) ||
     !hash_equals($_SESSION['csrf_token'], $csrf_token)
 ) {
+    $_SESSION['record_message'] = "Invalid request. Please try again.";
+    $_SESSION['record_message_type'] = "danger";
+
     header("Location: manage_records.php");
     exit();
 }
@@ -32,6 +35,8 @@ if (
 $record_id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
 if ($record_id === false || $record_id === null || $record_id <= 0) {
+    $_SESSION['record_message'] = "Invalid time record.";
+    $_SESSION['record_message_type'] = "danger";
     header("Location: manage_records.php");
     exit();
 }
@@ -41,17 +46,22 @@ if ($record_id === false || $record_id === null || $record_id <= 0) {
 $status = $_POST['status'] ?? '';
 
 // Validate approval status
-if ($status != "Approved" && $status != "Rejected") {
+if (!in_array($status, ["Approved", "Rejected"], true)) {
+    $_SESSION['record_message'] = "Invalid approval status.";
+    $_SESSION['record_message_type'] = "danger";
+
     header("Location: manage_records.php");
     exit();
 }
 
 //Update approval status
-
-$sql = " UPDATE time_records
-SET approval_status = ?
-WHERE record_id = ?";
-
+try{
+$sql = "UPDATE time_records
+        SET approval_status = ?
+        WHERE record_id = ?
+        AND punch_in IS NOT NULL
+        AND punch_out IS NOT NULL
+        AND total_hours IS NOT NULL";
 $stmt = mysqli_prepare($conn, $sql);
 
 mysqli_stmt_bind_param(
@@ -63,6 +73,38 @@ mysqli_stmt_bind_param(
 
 
 mysqli_stmt_execute($stmt);
+
+// Provide feedback after updating the record
+    if (mysqli_stmt_affected_rows($stmt) > 0) {
+
+        $_SESSION['record_message'] =
+            "Time record " . strtolower($status) . " successfully.";
+
+        $_SESSION['record_message_type'] = "success";
+
+    } else {
+
+        $_SESSION['record_message'] =
+            "No changes made. The record may be incomplete, unavailable or already " .
+            strtolower($status) . ".";
+
+        $_SESSION['record_message_type'] = "warning";
+    }
+
+    mysqli_stmt_close($stmt);
+
+} catch (mysqli_sql_exception $e) {
+
+    // Log database error on the server
+    error_log("Time record status update failed. Error code: " . $e->getCode());
+
+    // Display a user-friendly error message
+    $_SESSION['record_message'] =
+        "Unable to update the time record. Please try again later.";
+
+    $_SESSION['record_message_type'] = "danger";
+}
+
 
 //Redirect back to management page
 header("Location: manage_records.php");

@@ -20,6 +20,13 @@ if ($_SESSION['role_id'] != 1) {
     exit();
 }
 
+// Retrieve feedback messages
+$record_message = $_SESSION['record_message'] ?? '';
+$record_message_type = $_SESSION['record_message_type'] ?? '';
+
+unset($_SESSION['record_message']);
+unset($_SESSION['record_message_type']);
+
 // Get employee search value
 $search = "";
 
@@ -60,6 +67,7 @@ else {
 $search_name = "%" . $search . "%";
 
 // Fetch all employee work records
+try{
 if (!empty($start_date) && !empty($end_date)) {
 
     $sql = "SELECT
@@ -118,6 +126,17 @@ else {
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 }
+
+} catch (mysqli_sql_exception $e) {
+
+    // Log database error on the server
+    error_log("Unable to retrieve employee records. Error code: " . $e->getCode());
+
+    $record_message = "Unable to load employee records. Please try again later.";
+    $record_message_type = "danger";
+
+    $result = null;
+}
 ?>
 
 <!DOCTYPE html>
@@ -139,6 +158,13 @@ else {
         <main class="container py-4">
 
             <h1 class="mb-4">Employee Work Records</h1>
+            <?php if (!empty($record_message)) { ?>
+
+                <div class="alert alert-<?php echo htmlspecialchars($record_message_type); ?>" role="alert">
+                    <?php echo htmlspecialchars($record_message); ?>
+                </div>
+
+            <?php } ?>
 
             <!-- Work records date filter -->
             <form method="GET">
@@ -260,8 +286,28 @@ else {
                         </tr>
                     </thead>
 
-                    <tbody>
-                        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
+                    
+                        <tbody>
+
+                             <?php if ($result === null) { ?>
+
+                                <tr>
+                                    <td colspan="7" class="text-center">
+                                            Employee records are currently unavailable.
+                                    </td>
+                                </tr>
+
+                            <?php } elseif (mysqli_num_rows($result) == 0) { ?>
+
+                               <tr>
+                                  <td colspan="7" class="text-center">
+                                      No employee records found.
+                                  </td>
+                                </tr>
+
+                            <?php } else { ?>
+
+        <?php while ($row = mysqli_fetch_assoc($result)) { ?>
 
                             <tr>
                                 <td><?php echo htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8'); ?></td>
@@ -272,7 +318,11 @@ else {
                                 <td><?php echo htmlspecialchars((string) $row['approval_status'], ENT_QUOTES, 'UTF-8'); ?></td>
 
                                 <td>
+                                    <?php if (!empty($row['punch_in']) &&
+                                    !empty($row['punch_out']) &&
+                                    $row['total_hours'] !== null) { ?>
                                     <form method="POST" action="update_status.php" class="d-inline">
+
                                         <input type="hidden"
                                                name="id"
                                                value="<?php echo (int) $row['record_id']; ?>">
@@ -314,8 +364,7 @@ else {
                                     </form>
 
 
-                                    <?php if (!empty($row['punch_in']) &&
-                                         !empty($row['punch_out'])) { ?>
+                                    
 
                                        <a href="edit_time_record.php?id=<?php echo (int) $row['record_id']; ?>"
                                               class="btn btn-primary btn-sm">
@@ -324,9 +373,13 @@ else {
 
                                          </a>
 
-                                    <?php } ?>
+                                    <?php } 
+                                     else { ?>
+                                       <span class="text-muted">Incomplete record</span>
+                                       <?php } ?>
                                 </td>
                             </tr>
+                            <?php } ?>
 
                         <?php } ?>
                     </tbody>

@@ -9,11 +9,25 @@ $message = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Retrieve form data
-    $full_name = trim($_POST['full_name']);
-    $email = trim($_POST['email']);
-    $phone = trim($_POST['phone']);
-    $password = trim($_POST['password']);
-    $role_id = $_POST['role_id'];
+    $full_name = $_POST['full_name'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $phone = $_POST['phone'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $role_id = $_POST['role_id']  ?? '';
+// Validate input types
+if (!is_string($full_name) ||
+    !is_string($email) ||
+    !is_string($phone) ||
+    !is_string($password) ||
+    !is_string($role_id)) {
+
+    http_response_code(400);
+    exit("Invalid registration input.");
+}
+
+$full_name = trim($full_name);
+$email = trim($email);
+$phone = trim($phone);
 
     // Validate required fields
     if (
@@ -53,6 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             } else {
 
                 // Check if email already exists
+            try{
                 $check_email_sql = "SELECT * FROM users WHERE email = ?";
 
                 $check_stmt = mysqli_prepare($conn, $check_email_sql);
@@ -74,7 +89,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     // Insert user into database
                     $sql = "INSERT INTO users 
-                    (role_id, full_name, email, phone, password_hash,account_hash)
+                    (role_id, full_name, email, phone, password_hash,account_status)
                     VALUES (?, ?, ?, ?, ?,'Active')";
 
                     $stmt = mysqli_prepare($conn, $sql);
@@ -101,8 +116,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         $message = "Unable to register account. Please try again.";
                     }
                 }
-            }
+            }catch (mysqli_sql_exception $e) {
+
+               // Log database error on the server
+                  error_log("Registration database error. Error code: " . $e->getCode());
+
+              // Display user-friendly feedback
+             $message = "Unable to register account. Please try again later.";
+          }
+
+             }
         }
+        
     }
 }
 

@@ -47,6 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST"){
 
 
     //Punch out 
+    try{
 
     if ($action == "punch_out") {
 
@@ -162,7 +163,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST"){
     
     }
     
-    
+    } catch (mysqli_sql_exception $e) {
+
+    // Log database error on the server
+    error_log("Time tracking action failed. Error code: " . $e->getCode());
+
+    // Display user-friendly feedback
+    $message = "Unable to process your request. Please try again later.";
+}
  }
 
 
@@ -174,6 +182,15 @@ $today = date("Y-m-d");
 $week_start = date("Y-m-d", strtotime("monday this week"));
 $week_end = date("Y-m-d", strtotime("sunday this week"));
 
+
+// Default values if records cannot be retrieved
+$daily_hours = null;
+$weekly_hours = null;
+$records_result = null;
+$start_date = "";
+$end_date = "";
+
+try {
 // Calculate today's total work hours
 $daily_sql = "SELECT COALESCE(SUM(total_hours), 0) AS daily_hours
               FROM time_records
@@ -227,6 +244,14 @@ mysqli_stmt_close($weekly_stmt);
 $start_date = $_GET['start_date'] ?? '';
 $end_date = $_GET['end_date'] ?? '';
 
+// Validate filter input types
+if (!is_string($start_date) || !is_string($end_date)) {
+
+    $message = "Invalid date filter.";
+    $start_date = "";
+    $end_date = "";
+}
+
 // Validate selected date range
 if (!empty($start_date) && !empty($end_date)
     && $start_date > $end_date) {
@@ -274,6 +299,18 @@ else {
 mysqli_stmt_execute($records_stmt);
 
 $records_result = mysqli_stmt_get_result($records_stmt);
+
+} catch (mysqli_sql_exception $e) {
+
+    // Log database error on the server
+    error_log("Unable to retrieve work records. Error code: " . $e->getCode());
+
+    $message .= " Unable to load work hours and records. Please try again later.";
+
+    $daily_hours = null;
+    $weekly_hours = null;
+    $records_result = null;
+}
 ?>
 
 <!DOCTYPE html>
@@ -331,7 +368,9 @@ $records_result = mysqli_stmt_get_result($records_stmt);
                         <h2 class="h5">Today's Hours</h2>
 
                         <p class="h2">
-                            <?php echo number_format($daily_hours, 2); ?> hrs
+                            <?php echo $daily_hours !== null
+                                 ? number_format($daily_hours, 2) . " hrs"
+                               : "Unavailable"; ?>
                         </p>
 
                         <small>
@@ -349,7 +388,9 @@ $records_result = mysqli_stmt_get_result($records_stmt);
                         <h2 class="h5">This Week's Hours</h2>
 
                         <p class="h2">
-                            <?php echo number_format($weekly_hours, 2); ?> hrs
+                            <?php echo $weekly_hours !== null
+                              ? number_format($weekly_hours, 2) . " hrs"
+                           : "Unavailable"; ?>
                         </p>
 
                         <small>
@@ -472,7 +513,15 @@ $records_result = mysqli_stmt_get_result($records_stmt);
 
                         <tbody>
 
-                            <?php if (mysqli_num_rows($records_result) > 0) { ?>
+                            <?php if ($records_result === null) { ?>
+
+                                 <tr>
+                                     <td colspan="5" class="text-center">
+                                          Work records are currently unavailable.
+                                      </td>
+                                  </tr>
+
+                             <?php } elseif (mysqli_num_rows($records_result) > 0) { ?>
 
                                 <?php while ($row = mysqli_fetch_assoc($records_result)) { ?>
 
