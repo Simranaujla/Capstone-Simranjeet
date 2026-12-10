@@ -1,11 +1,30 @@
 # Use PHP with Apache
 FROM php:8.4-apache
 
-# Install MySQL support for PHP
-RUN docker-php-ext-install mysqli
+# Install MySQL support and required packages
+RUN apt-get update && apt-get install -y unzip \
+    && docker-php-ext-install mysqli \
+    && rm -rf /var/lib/apt/lists/*
 
+# Verify required PHP extensions
+RUN php -r 'exit(extension_loaded("curl") && extension_loaded("mysqli") ? 0 : 1);'
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Copy Composer files
+COPY composer.json composer.lock ./
+
+# Install production dependencies
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 # Copy website files into Apache
 COPY . /var/www/html/
+
+# Configure production error logging
+RUN printf 'display_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\n' \
+    > /usr/local/etc/php/conf.d/production.ini
 
 # Enable Apache to use Render's port
 RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf
