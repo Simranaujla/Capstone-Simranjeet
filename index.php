@@ -1,7 +1,5 @@
- <?php
+<?php
 
-require_once 'config/database.php';
-
-echo "Database connected successfully";
-
-?>
+// Redirect users to the login page
+header("Location: pages/login.php");
+exit;
