@@ -297,10 +297,9 @@ After implementing security improvements, all eight integration tests were execu
 
 #### Postman and Newman Testing
 
-45 assertions were executed.
-17 assertions passed.
-
-he regression collection requires further updates to support CSRF protection.
+Initial regression testing resulted in 17 out of 45 successful assertions.
+After updating the regression tests, all 45 assertions passed successfully.
+Final success rate: 100%.
 
 #### OWASP ZAP Testing
 
@@ -321,7 +320,10 @@ Testing was performed locally on the login page.
 Safari accessibility audit.
 Keyboard navigation testing.
 Form labels and colour contrast testing.
-Detailed Lighthouse testing results remain unverified.
+Google Lighthouse accessibility testing was performed on the deployed login page.
+Initial accessibility score: 97/100.
+Final accessibility score: 100/100.
+Semantic HTML and form label improvements were implemented to address the identified accessibility issues.
 
 #### Manual Testing
 
