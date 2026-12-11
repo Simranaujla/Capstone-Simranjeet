@@ -1,7 +1,14 @@
 <?php
 
+require_once __DIR__ . '/../config/security.php';
+
 // Start session
 session_start();
+
+// Generate CSRF token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // Database connection
 require_once '../config/database.php';
@@ -10,6 +17,15 @@ $message = "";
 
 // Check if login form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        // Validate CSRF token
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)) {
+
+        http_response_code(403);
+        exit("Invalid request. Please try again.");
+    }
 
     // Get form data
     $login = $_POST['email'] ?? '';
@@ -185,7 +201,10 @@ try{
         <title>Login - Employee Time Tracking System</title>
 
         <!-- Bootstrap 5 CSS -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous">
 
         <!-- Custom CSS -->
         <link rel="stylesheet" href="../assets/css/style.css">
@@ -210,12 +229,15 @@ try{
                             <?php endif; ?>
 
                             <form method="POST">
+                                <input type="hidden" name="csrf_token"
+                                  value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
                                 <div class="mb-3">
                                     <label for="email" class="form-label">Email or Phone</label>
                                     <input
                                         type="text"
                                         name="email"
+                                    
                                         class="form-control"
                                         placeholder="Enter your email or phone number"
                                         required>

@@ -1,5 +1,5 @@
 <?php 
-
+require_once __DIR__ . '/security.php';
 //Start session 
 if (session_status() === PHP_SESSION_NONE){
     session_start();
@@ -68,7 +68,7 @@ try {
 
 } catch (mysqli_sql_exception $e) {
 
-    error_log($e->getMessage());
+    error_log("Session verification failed. Error code: " . $e->getCode());
 
     http_response_code(503);
     exit("Unable to verify your session. Please try again.");

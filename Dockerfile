@@ -22,9 +22,14 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 # Copy website files into Apache
 COPY . /var/www/html/
 
-# Configure production error logging
-RUN printf 'display_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\n' \
+# Configure production security and error logging
+RUN printf 'display_errors=Off\nlog_errors=On\nerror_log=/dev/stderr\nexpose_php=Off\nsession.cookie_httponly=1\nsession.cookie_samesite=Lax\nsession.use_strict_mode=1\n' \
     > /usr/local/etc/php/conf.d/production.ini
+
+# Reduce Apache version disclosure
+RUN printf 'ServerTokens Prod\nServerSignature Off\n' \
+    > /etc/apache2/conf-available/security-hardening.conf \
+    && a2enconf security-hardening
 
 # Enable Apache to use Render's port
 RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf

@@ -226,3 +226,142 @@ The announcement tests verify that employers can post announcements, empty field
 PHPUnit tests were executed using PHP. Test account credentials are stored locally in the Cypress environment configuration file and are excluded from verison control.
 
 The employee announcement viewing test uses the announcement created during the employer test. The announcement storage and sorting tests interact with the MySQL database.
+
+## Milestone 4 – Final Development, Security, Testing and Deployment
+
+## Milestone 4: Security, Final Testing and Deployment
+
+Milestone 4 focused on completing the remaining features, improving system security, accessibility, error handling and final application testing.
+
+### Features Completed
+
+Daily and weekly working hours summaries.
+Employer creation and editing of employee accounts.
+Employee account deactivation and reactivation.
+Employer editing of employee time records.
+Automatic recalculation of working hours.
+Employee search by name or email.
+Password change functionality.
+Email based password recovery.
+Login page redirection from the main website URL.
+
+### Security Improvements
+
+Account lockout after five unsuccessful login attempts.
+Account lockout period of 15 minutes.
+Automatic session timeout after 20 minutes of inactivity.
+CSRF protection for form submissions.
+Secure session cookies.
+Security headers.
+SQL injection protection using prepared statements.
+Cross Site Scripting (XSS) protection using output escaping.
+Password reset tokens with expiration and single use validation.
+Session protection for deactivated accounts.
+Multi-factor authentication (MFA) was removed from the project requirements with instructor approval.
+
+### Accessibility Improvements
+
+Improved colour contrast and readability.
+Added descriptive form labels.
+Improved keyboard navigation.
+Used text and colours to display account and record statuses.
+Responsive design for desktop and mobile devices.
+Confirmation prompts before important actions.
+
+### Error Handling
+
+Server side error logging.
+Database exception handling.
+User friendly error and success messages.
+Improved input validation.
+Prevention of internal database errors being displayed to users.
+
+### Testing Completed
+
+#### PHP Syntax Testing
+
+All 24 PHP files passed syntax testing.
+
+#### Cypress ntegration Testing
+
+User registration and authentication.
+Employee punch in and punch out.
+Employer approval of time records.
+Time record editing and hours recalculation.
+Employee account deactivation and reactivation.
+Announcement creation and viewing.
+Profile updates and phone number login.
+Password change functionality.
+All eight integration tests passed successfully.
+After implementing security improvements, all eight integration tests were executed again and passed.
+
+#### Postman and Newman Testing
+
+45 assertions were executed.
+17 assertions passed.
+
+he regression collection requires further updates to support CSRF protection.
+
+#### OWASP ZAP Testing
+
+The initial security scan reported 14 alerts.
+The final security scan reported 10 alerts.
+Security alerts were reduced by 28.6%.
+The remaining security findings require further investigation.
+
+#### Performance Testing
+
+Performance testing was completed using ApacheBench.
+Total requests: 425
+Reported failed requests: 0
+Testing was performed locally on the login page.
+
+#### Accessibility Testing
+
+Safari accessibility audit.
+Keyboard navigation testing.
+Form labels and colour contrast testing.
+Detailed Lighthouse testing results remain unverified.
+
+#### Manual Testing
+
+Account lockout.
+Form validation.
+Error and success messages.
+Employee and employer functionality.
+
+### Deployment
+
+The application was deployed using Render, Docker, Apache and MySQL.
+All nine live deployment tests passed.
+Production database connectivity was verified.
+Brevo was configured for password recovery emails.
+Sensitive credentials are managed using environment variables.
+
+Live Website:
+
+https://employee-time-tracking-kas3.onrender.com
+
+Health Check:
+
+https://employee-time-tracking-kas3.onrender.com/api/health.php
+
+### Known Limitations
+
+Remaining OWASP ZAP security alerts require further investigation.
+Newman regression tests require further updates.
+Production password recovery email delivery requires verification.
+Dedicated error logging unit tests remain pending.
+Performance testing was limited to the local login page.
+Detailed Lighthouse results remain unverified.
+Long term website availability has not been verified.
+Free hosting may experience startup delays after inactivity.
+
+### Current Project Status
+
+Milestone 1: Completed
+Milestone 2: Completed
+Milestone 3: Completed
+Milestone 4: Main development and deployment completed.
+
+The main functionality of the Employee Time Tracking System has been implemented and deployed. 
