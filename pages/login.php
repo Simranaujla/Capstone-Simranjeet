@@ -237,7 +237,7 @@ try{
                                     <input
                                         type="text"
                                         name="email"
-                                    
+                                        id="email"
                                         class="form-control"
                                         placeholder="Enter your email or phone number"
                                         required>
@@ -248,6 +248,7 @@ try{
                                     <input
                                         type="password"
                                         name="password"
+                                        id="password"
                                         class="form-control"
                                         placeholder="Enter your password"
                                         required>
