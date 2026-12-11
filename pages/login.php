@@ -211,7 +211,7 @@ try{
     </head>
 
     <body>
-        <div class="container py-5">
+        <main class="container py-5">
 
             <h1 class="text-center mb-4">Employee Time Tracking System</h1>
 
@@ -276,6 +276,6 @@ try{
                 </div>
             </div>
 
-        </div>
+                            </main>
     </body>
 </html>
